@@ -1,12 +1,17 @@
-import  { useEffect, useState } from "react";
+import  { useEffect, useRef, useState } from "react";
 
 function App() {
   const [inputValue , setInputValue] = useState("");
   const [ suggestion , setSuggestion] = useState([]);
+  const timerRef = useRef(null)
 
-  const handleInputField = async(e)=>{
+  const handleInputField = (e)=>{
     e.preventDefault();
-    setInputValue(e.target.value)
+    const value = e.target.value;
+    setInputValue(value);
+    if(value === ""){
+      setSuggestion([]);
+    }
   }
   useEffect(()=>{
     const detDataFromApi = async()=>{
@@ -14,8 +19,18 @@ function App() {
       const jsonData = await data.json()
       setSuggestion(jsonData.products)
     }
+    if(timerRef.current){
+      clearTimeout(timerRef.current)
+    }
 
-    detDataFromApi()
+    if (inputValue === "") {
+      return;
+    }
+
+    timerRef.current = setTimeout(()=>{
+      detDataFromApi()
+    }, 700)
+    return () => clearTimeout(timerRef.current);
   }, [inputValue])
 
   return (
